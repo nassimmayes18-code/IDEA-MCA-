@@ -1,0 +1,19 @@
+{
+  "name": "IDEA-MCA",
+  "short_name": "IDEA-MCA",
+  "description": "Apprendre les mathématiques en jouant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f2ff",
+  "theme_color": "#7655e8",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
