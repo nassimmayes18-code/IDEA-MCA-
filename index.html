@@ -1,0 +1,995 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7655e8">
+<meta name="description" content="IDEA-MCA : apprendre les mathématiques en jouant.">
+<title>IDEA-MCA V3</title>
+
+<style>
+:root{
+ --purple:#7655e8;
+ --pink:#ff5c9a;
+ --orange:#ff9d38;
+ --yellow:#ffd84d;
+ --blue:#42b9ef;
+ --green:#45cf9a;
+ --dark:#29234b;
+ --bg:#f5f2ff;
+ --white:#fff;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:system-ui,Arial,sans-serif;
+ background:var(--bg);
+ color:var(--dark);
+ min-height:100vh;
+}
+button{font:inherit;cursor:pointer;border:0}
+.app{max-width:650px;margin:auto;min-height:100vh;padding-bottom:85px}
+header{
+ background:linear-gradient(135deg,#7655e8,#a15de8,#ee6ba8);
+ color:white;padding:20px 18px 28px;
+ border-radius:0 0 30px 30px;
+ box-shadow:0 8px 20px #7655e844;
+}
+.topbar{display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px}
+.lang{
+ border:0;border-radius:12px;padding:8px 10px;
+ background:#ffffff30;color:white;font-weight:bold;
+}
+.hero{display:flex;align-items:center;justify-content:space-between;margin-top:20px;gap:10px}
+.hero h1{font-size:27px;margin:0 0 8px}
+.hero p{margin:0;font-size:14px;opacity:.95}
+.mascot{
+ font-size:75px;filter:drop-shadow(0 8px 5px #39246b55);
+ animation:bounce 2.5s infinite;
+}
+@keyframes bounce{50%{transform:translateY(-9px) rotate(4deg)}}
+.progress-box{
+ background:#ffffff25;border-radius:16px;padding:12px;margin-top:20px;
+}
+.progress-line{height:10px;background:#ffffff55;border-radius:20px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;width:0;background:#ffe15a;border-radius:20px;transition:.3s}
+main{padding:18px}
+.section-title{font-size:19px;font-weight:900;margin:22px 0 13px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.level{
+ padding:14px 5px;border-radius:17px;color:white;text-align:center;
+ box-shadow:0 5px 0 #00000018;transition:.15s;
+}
+.level:active,.op:active,.game-card:active{transform:scale(.96)}
+.level b{display:block;font-size:18px}
+.level span{font-size:12px}
+.level:nth-child(1){background:linear-gradient(135deg,#ff9f43,#ff704f)}
+.level:nth-child(2){background:linear-gradient(135deg,#35bde9,#477de8)}
+.level:nth-child(3){background:linear-gradient(135deg,#9c65ed,#e35fae)}
+.level.active{outline:4px solid #ffd84d}
+.ops{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.op{
+ min-height:115px;border-radius:22px;padding:15px;color:white;
+ text-align:left;box-shadow:0 6px 0 #00000016;
+ transition:.15s;position:relative;overflow:hidden;
+}
+.op strong{font-size:30px;display:block}
+.op span{font-weight:800;font-size:16px}
+.op small{display:block;margin-top:5px;opacity:.9}
+.op:after{
+ content:"";position:absolute;width:85px;height:85px;
+ border-radius:50%;background:#ffffff22;right:-20px;bottom:-30px;
+}
+.op.add{background:linear-gradient(135deg,#ff9b36,#ff6d5e)}
+.op.sub{background:linear-gradient(135deg,#39b9ed,#5275e8)}
+.op.mul{background:linear-gradient(135deg,#9b62e8,#d65cae)}
+.op.div{background:linear-gradient(135deg,#39c99a,#26a9a9)}
+.op.num{background:linear-gradient(135deg,#ffca48,#f58b3b)}
+.op.game{background:linear-gradient(135deg,#fa6e9e,#a75fe8)}
+.card{
+ background:white;border-radius:20px;padding:17px;margin-top:14px;
+ box-shadow:0 5px 18px #5e4c9c12;
+}
+.daily{display:flex;align-items:center;gap:12px}
+.daily .emoji{font-size:42px}
+.daily button{
+ background:var(--purple);color:white;padding:10px 14px;
+ border-radius:12px;font-weight:bold;margin-left:auto;
+}
+.screen{display:none}
+.screen.active{display:block}
+.back{
+ background:#eee8ff;color:var(--purple);padding:9px 15px;
+ border-radius:12px;font-weight:bold;margin-bottom:14px;
+}
+.exercise-card{
+ background:white;border-radius:25px;padding:20px 15px;
+ box-shadow:0 8px 25px #5e4c9c15;text-align:center;
+}
+.exercise-head{display:flex;justify-content:space-between;align-items:center}
+.pill{background:#fff0c8;color:#a66a00;padding:7px 12px;border-radius:20px;font-weight:bold;font-size:13px}
+.question{font-size:35px;font-weight:900;margin:25px 0 15px;color:var(--purple)}
+.hint{font-size:14px;color:#8a84a0}
+.answer{
+ width:100%;padding:15px;border:3px solid #e9e2ff;
+ border-radius:15px;font-size:25px;text-align:center;
+ font-weight:bold;color:var(--purple);background:#fbfaff;
+}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}
+.key{
+ padding:13px;border-radius:13px;background:#eeeaff;
+ color:var(--purple);font-size:20px;font-weight:900;
+ box-shadow:0 3px 0 #d8cef9;
+}
+.key.clear{background:#ffe2e8;color:#dc4970}
+.key.ok{background:var(--green);color:white;box-shadow:0 3px 0 #24a77a}
+.action-row{display:flex;gap:10px;margin-top:15px}
+.action-row button{flex:1;padding:13px;border-radius:13px;font-weight:900}
+.check{background:var(--purple);color:white}
+.next{background:#ffdf75;color:#805400}
+.feedback{font-weight:900;min-height:28px;margin-top:14px}
+.vertical{
+ display:inline-block;text-align:right;font-size:30px;font-weight:900;
+ font-family:monospace;line-height:1.4;margin:10px auto;
+}
+.vertical .line{border-top:3px solid var(--dark);padding-top:3px}
+/* Calcul posé interactif IDEA-MCA */
+.vertical-work{
+ display:flex;
+ justify-content:center;
+ align-items:flex-start;
+ gap:5px;
+ margin:15px auto;
+ overflow-x:auto;
+}
+
+.vertical-sign{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ height:113px;
+ font-size:27px;
+ font-weight:900;
+ min-width:25px;
+}
+
+.vertical-grid{
+ display:grid;
+ gap:5px;
+ width:max-content;
+}
+
+.vertical-column{
+ display:grid;
+ grid-template-rows:36px 36px 36px 36px;
+ justify-items:center;
+ align-items:center;
+ gap:5px;
+ min-width:39px;
+}
+
+.v-cell{
+ width:38px;
+ height:36px;
+ border:2px solid #ded5fa;
+ border-radius:8px;
+ background:#f7f4ff;
+ color:var(--purple);
+ font-size:17px;
+ font-weight:900;
+ text-align:center;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+}
+
+.v-cell.selected{
+ border:3px solid var(--orange);
+ background:#fff4df;
+}
+
+.v-cell.carry{
+ height:30px;
+ font-size:14px;
+ background:#fff3d8;
+}
+
+.v-digit{
+ font-size:25px;
+ font-weight:900;
+ height:36px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+
+.v-result{
+ background:#e8fff5;
+ border-color:#45cf9a;
+}
+
+.v-instruction{
+ font-size:13px;
+ color:#7655e8;
+ font-weight:bold;
+ margin:10px 0;
+}
+.game-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.game-card{
+ background:white;border-radius:20px;padding:20px 10px;text-align:center;
+ box-shadow:0 5px 15px #5e4c9c12;
+}
+.game-card .emoji{font-size:45px;display:block}
+.game-card b{display:block;margin-top:8px}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}
+.choice{
+ padding:17px;border-radius:15px;background:#eeeaff;
+ color:var(--purple);font-size:23px;font-weight:900;
+ box-shadow:0 4px 0 #d8cef9;
+}
+.choice:disabled{opacity:.55}
+.profile-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#f2edff;border-radius:15px;padding:14px 5px;text-align:center}
+.stat strong{display:block;font-size:23px;color:var(--purple)}
+.stat span{font-size:12px}
+.history-item{
+ padding:11px;border-bottom:1px solid #eeeaf7;
+ display:flex;justify-content:space-between;gap:8px;font-size:14px;
+}
+.empty{text-align:center;color:#999;padding:20px}
+nav{
+ position:fixed;bottom:0;left:0;right:0;z-index:10;
+ background:white;box-shadow:0 -5px 20px #5e4c9c15;
+ display:flex;justify-content:center;
+}
+.nav-inner{width:100%;max-width:650px;display:flex;justify-content:space-around;padding:8px 3px}
+.nav-btn{
+ background:transparent;color:#999;display:flex;flex-direction:column;
+ align-items:center;gap:3px;font-size:11px;font-weight:bold;padding:5px 10px;
+}
+.nav-btn span{font-size:22px}
+.nav-btn.active{color:var(--purple)}
+.result-stars{font-size:30px;color:#ffb82e}
+.rtl{direction:rtl}
+.rtl .op{text-align:right}
+.rtl .history-item{direction:rtl}
+@media(max-width:370px){
+ .hero h1{font-size:23px}.mascot{font-size:60px}
+ .op{min-height:105px}.question{font-size:29px}
+}
+.v-cell.empty{
+ visibility:hidden;
+ pointer-events:none;
+ border:none;
+ background:transparent;
+}
+
+.top-cell{
+ height:30px;
+ width:38px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+
+.vertical-column{
+ display:grid;
+ grid-template-rows:30px 36px 36px 36px;
+ justify-items:center;
+ align-items:center;
+ gap:5px;
+ min-width:39px;
+}
+
+.v-cell.empty{
+ visibility:hidden;
+ pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+<div class="app" id="app">
+<header>
+ <div class="topbar">
+  <div class="logo">🌈 IDEA-MCA</div>
+  <select class="lang" id="language" onchange="changeLanguage()">
+   <option value="fr">🇫🇷 FR</option>
+   <option value="ar">🇩🇿 AR</option>
+   <option value="en">🇬🇧 EN</option>
+  </select>
+ </div>
+ <div class="hero">
+  <div>
+   <h1 id="welcome">Bonjour champion !</h1>
+   <p id="subtitle">Les maths deviennent un jeu !</p>
+  </div>
+  <div class="mascot">🧸</div>
+ </div>
+ <div class="progress-box">
+  <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:bold">
+   <span id="levelLabel">Niveau 1</span>
+   <span>⭐ <span id="xpTop">0</span> XP</span>
+  </div>
+  <div class="progress-line"><div class="progress-fill" id="progress"></div></div>
+ </div>
+</header>
+
+<main>
+<section class="screen active" id="home">
+ <div class="section-title" id="chooseLevel">🎯 Choisis ton niveau</div>
+ <div class="levels">
+  <button class="level active" onclick="setAge(0,this)"><b>🐣 3–5</b><span id="age1">Débutant</span></button>
+  <button class="level" onclick="setAge(1,this)"><b>🚀 6–8</b><span id="age2">Explorateur</span></button>
+  <button class="level" onclick="setAge(2,this)"><b>🏆 9–12</b><span id="age3">Champion</span></button>
+ </div>
+ <div class="section-title" id="chooseActivity">📚 Choisis une activité</div>
+ <div class="ops">
+  <button class="op add" onclick="openExercise('add')"><strong>➕</strong><span id="opAdd">Addition</span><small id="addDesc">Assembler les nombres</small></button>
+  <button class="op sub" onclick="openExercise('sub')"><strong>➖</strong><span id="opSub">Soustraction</span><small id="subDesc">Enlever et calculer</small></button>
+  <button class="op mul" onclick="openExercise('mul')"><strong>✖️</strong><span id="opMul">Multiplication</span><small id="mulDesc">Les tables de calcul</small></button>
+  <button class="op div" onclick="openExercise('div')"><strong>➗</strong><span id="opDiv">Division</span><small id="divDesc">Partager équitablement</small></button>
+  <button class="op num" onclick="openExercise('num')"><strong>🔢</strong><span id="opNum">Les nombres</span><small id="numDesc">Trouve le bon nombre</small></button>
+  <button class="op game" onclick="showScreen('games')"><strong>🎮</strong><span id="opGame">Mini-jeux</span><small id="gameDesc">Apprendre en s'amusant</small></button>
+ </div>
+ <div class="card daily">
+  <div class="emoji">🎁</div>
+  <div><b id="dailyTitle">Défi du jour</b><div class="hint" id="dailyDesc">Relève un nouveau défi !</div></div>
+  <button onclick="openExercise('add')" id="playBtn">Jouer</button>
+ </div>
+</section>
+
+<section class="screen" id="exercise">
+ <button class="back" onclick="showScreen('home')" id="backHome">← Accueil</button>
+ <div class="exercise-card">
+  <div class="exercise-head">
+   <b id="exerciseTitle">Addition</b>
+   <span class="pill">⭐ <span id="exerciseXP">0</span> XP</span>
+  </div>
+  <div class="question" id="question">4 + 3 = ?</div>
+  <div id="verticalArea"></div>
+  <p class="hint" id="instruction">Écris ta réponse :</p>
+  <input class="answer" id="answer" type="text" inputmode="none" readonly placeholder="?">
+  <div class="keypad">
+   <button class="key" onclick="typeKey('1')">1</button>
+   <button class="key" onclick="typeKey('2')">2</button>
+   <button class="key" onclick="typeKey('3')">3</button>
+   <button class="key" onclick="typeKey('4')">4</button>
+   <button class="key" onclick="typeKey('5')">5</button>
+   <button class="key" onclick="typeKey('6')">6</button>
+   <button class="key" onclick="typeKey('7')">7</button>
+   <button class="key" onclick="typeKey('8')">8</button>
+   <button class="key" onclick="typeKey('9')">9</button>
+   <button class="key clear" onclick="typeKey('clear')">⌫</button>
+   <button class="key" onclick="typeKey('0')">0</button>
+   <button class="key ok" onclick="checkAnswer()">✓</button>
+  </div>
+  <div class="feedback" id="feedback"></div>
+  <div class="action-row">
+   <button class="check" onclick="checkAnswer()" id="checkBtn">Vérifier ✓</button>
+   <button class="next" onclick="newQuestion()" id="nextBtn">Suivant ➜</button>
+  </div>
+ </div>
+ <div class="card" style="text-align:center">
+  <div class="result-stars" id="stars">⭐ ⭐ ⭐</div>
+  <b id="encourage">Tu peux y arriver ! 💪</b>
+ </div>
+</section>
+
+<section class="screen" id="games">
+ <button class="back" onclick="showScreen('home')" id="backGames">← Accueil</button>
+ <div class="section-title" id="gamesTitle">🎮 Les mini-jeux</div>
+ <div class="game-grid">
+  <button class="game-card" onclick="startGame('fox')"><span class="emoji">🦊</span><b id="foxTitle">Le renard malin</b><small id="foxDesc">Trouve le résultat</small></button>
+  <button class="game-card" onclick="startGame('star')"><span class="emoji">🌟</span><b id="starTitle">La bonne réponse</b><small id="starDesc">Choisis le bon nombre</small></button>
+  <button class="game-card" onclick="startGame('speed')"><span class="emoji">🚀</span><b id="speedTitle">Défi calcul</b><small id="speedDesc">Enchaîne les réponses</small></button>
+ </div>
+ <div class="card" id="gameArea" style="display:none;text-align:center">
+  <div style="font-size:45px" id="gameEmoji">🦊</div>
+  <h2 id="gameQuestion">3 + 2 = ?</h2>
+  <div class="choices" id="choices"></div>
+  <div class="feedback" id="gameFeedback"></div>
+  <button class="next" style="margin-top:12px;padding:12px 20px;border-radius:12px" onclick="newGameQuestion()" id="gameNext">Question suivante ➜</button>
+ </div>
+</section>
+
+<section class="screen" id="profile">
+ <button class="back" onclick="showScreen('home')" id="backProfile">← Accueil</button>
+ <div class="section-title" id="profileTitle">🏆 Mon profil</div>
+ <div class="card" style="text-align:center">
+  <div style="font-size:65px">🧑‍🎓</div>
+  <h2 id="profileName">Petit champion</h2>
+  <div class="profile-stat">
+   <div class="stat"><strong id="totalXP">0</strong><span>XP</span></div>
+   <div class="stat"><strong id="totalCorrect">0</strong><span id="correctLabel">Réussites</span></div>
+   <div class="stat"><strong id="totalStars">0</strong><span id="starLabel">Étoiles</span></div>
+  </div>
+ </div>
+ <div class="section-title" id="historyTitle">📖 Historique</div>
+ <div class="card" id="history"></div>
+ <button onclick="resetProgress()" style="margin-top:15px;background:#ffe2e8;color:#d84970;padding:12px;border-radius:12px;width:100%;font-weight:bold" id="resetBtn">Réinitialiser la progression</button>
+</section>
+</main>
+
+<nav>
+ <div class="nav-inner">
+  <button class="nav-btn active" onclick="showScreen('home',this)"><span>🏠</span><label id="navHome">Accueil</label></button>
+  <button class="nav-btn" onclick="showScreen('games',this)"><span>🎮</span><label id="navGames">Jeux</label></button>
+  <button class="nav-btn" onclick="showScreen('profile',this)"><span>🏆</span><label id="navProfile">Profil</label></button>
+ </div>
+</nav>
+</div>
+
+<script>
+const translations={
+ fr:{
+ welcome:"Bonjour champion !",subtitle:"Les maths deviennent un jeu !",
+ chooseLevel:"🎯 Choisis ton niveau",chooseActivity:"📚 Choisis une activité",
+ age1:"Débutant",age2:"Explorateur",age3:"Champion",
+ add:"Addition",sub:"Soustraction",mul:"Multiplication",div:"Division",
+ num:"Les nombres",game:"Mini-jeux",
+ addDesc:"Assembler les nombres",subDesc:"Enlever et calculer",
+ mulDesc:"Les tables de calcul",divDesc:"Partager équitablement",
+ numDesc:"Trouve le bon nombre",gameDesc:"Apprendre en s'amusant",
+ dailyTitle:"Défi du jour",dailyDesc:"Relève un nouveau défi !",play:"Jouer",
+ back:"← Accueil",instruction:"Écris ta réponse :",check:"Vérifier ✓",
+ next:"Suivant ➜",correct:"Bravo ! C'est correct ! 🎉",
+ wrong:"Essaie encore ! 💪",encourage:"Tu peux y arriver ! 💪",
+ gamesTitle:"🎮 Les mini-jeux",fox:"Le renard malin",
+ foxDesc:"Trouve le résultat",star:"La bonne réponse",
+ starDesc:"Choisis le bon nombre",speed:"Défi calcul",
+ speedDesc:"Enchaîne les réponses",gameNext:"Question suivante ➜",
+ profile:"🏆 Mon profil",history:"📖 Historique",
+ correctLabel:"Réussites",starLabel:"Étoiles",
+ reset:"Réinitialiser la progression",empty:"Pas encore de résultats.",
+ navHome:"Accueil",navGames:"Jeux",navProfile:"Profil",
+ level:"Niveau",question:"Question"
+ },
+ ar:{
+ welcome:"مرحباً أيها البطل!",subtitle:"الرياضيات تصبح لعبة ممتعة!",
+ chooseLevel:"🎯 اختر مستواك",chooseActivity:"📚 اختر نشاطاً",
+ age1:"مبتدئ",age2:"مستكشف",age3:"بطل",
+ add:"الجمع",sub:"الطرح",mul:"الضرب",div:"القسمة",
+ num:"الأعداد",game:"ألعاب صغيرة",
+ addDesc:"نجمع الأعداد",subDesc:"نطرح ونحسب",
+ mulDesc:"جداول الضرب",divDesc:"نقسم بالتساوي",
+ numDesc:"اكتشف العدد الصحيح",gameDesc:"تعلم والعب",
+ dailyTitle:"تحدي اليوم",dailyDesc:"قم بتحدٍ جديد!",play:"العب",
+ back:"← الرئيسية",instruction:"اكتب الإجابة:",check:"تحقق ✓",
+ next:"التالي ➜",correct:"أحسنت! إجابة صحيحة! 🎉",
+ wrong:"حاول مرة أخرى! 💪",encourage:"أنت تستطيع! 💪",
+ gamesTitle:"🎮 الألعاب الصغيرة",fox:"الثعلب الذكي",
+ foxDesc:"اكتشف النتيجة",star:"الإجابة الصحيحة",
+ starDesc:"اختر العدد الصحيح",speed:"تحدي الحساب",
+ speedDesc:"أجب عن الأسئلة",gameNext:"السؤال التالي ➜",
+ profile:"🏆 ملفي الشخصي",history:"📖 السجل",
+ correctLabel:"الإجابات الصحيحة",starLabel:"النجوم",
+ reset:"إعادة ضبط التقدم",empty:"لا توجد نتائج بعد.",
+ navHome:"الرئيسية",navGames:"الألعاب",navProfile:"ملفي",
+ level:"المستوى",question:"السؤال"
+ },
+ en:{
+ welcome:"Hello champion!",subtitle:"Math becomes a game!",
+ chooseLevel:"🎯 Choose your level",chooseActivity:"📚 Choose an activity",
+ age1:"Beginner",age2:"Explorer",age3:"Champion",
+ add:"Addition",sub:"Subtraction",mul:"Multiplication",div:"Division",
+ num:"Numbers",game:"Mini-games",
+ addDesc:"Put numbers together",subDesc:"Take away and calculate",
+ mulDesc:"Multiplication tables",divDesc:"Share equally",
+ numDesc:"Find the right number",gameDesc:"Learn while playing",
+ dailyTitle:"Daily challenge",dailyDesc:"Take on a new challenge!",play:"Play",
+ back:"← Home",instruction:"Write your answer:",check:"Check ✓",
+ next:"Next ➜",correct:"Great! That's correct! 🎉",
+ wrong:"Try again! 💪",encourage:"You can do it! 💪",
+ gamesTitle:"🎮 Mini-games",fox:"Clever fox",
+ foxDesc:"Find the result",star:"Right answer",
+ starDesc:"Choose the right number",speed:"Math challenge",
+ speedDesc:"Answer the questions",gameNext:"Next question ➜",
+ profile:"🏆 My profile",history:"📖 History",
+ correctLabel:"Correct answers",starLabel:"Stars",
+ reset:"Reset progress",empty:"No results yet.",
+ navHome:"Home",navGames:"Games",navProfile:"Profile",
+ level:"Level",question:"Question"
+ }
+};
+
+let lang="fr",age=0,operation="add",a=0,b=0,correctAnswer=0;
+let answered=false,gameType="fox",gameAnswer=0,gameDone=false;
+
+let verticalInputs=null;
+let verticalExpected=null;
+let verticalSelected=null;
+let data=JSON.parse(localStorage.getItem("ideamca_v3")||'{"xp":0,"correct":0,"stars":0,"history":[]}');
+
+const $=id=>document.getElementById(id);
+const t=key=>translations[lang][key]||translations.fr[key]||key;
+
+function save(){
+ localStorage.setItem("ideamca_v3",JSON.stringify(data));
+ updateProfile();
+}
+function showScreen(name,button){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ $(name).classList.add("active");
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+ else{
+  const map={home:0,games:1,profile:2};
+  document.querySelectorAll(".nav-btn")[map[name]||0].classList.add("active");
+ }
+ if(name==="profile")updateProfile();
+}
+function changeLanguage(){
+ lang=$("language").value;
+ $("app").classList.toggle("rtl",lang==="ar");
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ applyLanguage();
+}
+function applyLanguage(){
+ const ids={
+ welcome:"welcome",subtitle:"subtitle",chooseLevel:"chooseLevel",
+ chooseActivity:"chooseActivity",age1:"age1",age2:"age2",age3:"age3",
+ opAdd:"add",opSub:"sub",opMul:"mul",opDiv:"div",opNum:"num",opGame:"game",
+ addDesc:"addDesc",subDesc:"subDesc",mulDesc:"mulDesc",divDesc:"divDesc",
+ numDesc:"numDesc",gameDesc:"gameDesc",dailyTitle:"dailyTitle",
+ dailyDesc:"dailyDesc",playBtn:"play",backHome:"back",backGames:"back",
+ backProfile:"back",instruction:"instruction",checkBtn:"check",
+ nextBtn:"next",encourage:"encourage",gamesTitle:"gamesTitle",
+ foxTitle:"fox",foxDesc:"foxDesc",starTitle:"star",starDesc:"starDesc",
+ speedTitle:"speed",speedDesc:"speedDesc",gameNext:"gameNext",
+ profileTitle:"profile",historyTitle:"history",resetBtn:"reset",
+ navHome:"navHome",navGames:"navGames",navProfile:"navProfile"
+ };
+ Object.keys(ids).forEach(id=>$(id).textContent=t(ids[id]));
+ if($("exercise").classList.contains("active")){
+  $("exerciseTitle").textContent=t(operation);
+ }
+ if($("games").classList.contains("active"))$("gameQuestion").textContent=$("gameQuestion").dataset.text||"";
+ updateProfile();
+}
+function setAge(n,button){
+ age=n;
+ document.querySelectorAll(".level").forEach(x=>x.classList.remove("active"));
+ button.classList.add("active");
+}
+function random(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function openExercise(op){
+ operation=op;
+ showScreen("exercise");
+ newQuestion();
+}
+function newQuestion(){
+ answered=false;
+ $("answer").value="";
+ $("feedback").textContent="";
+ $("verticalArea").innerHTML="";
+ $("exerciseTitle").textContent=t(operation);
+ $("exerciseXP").textContent=data.xp;
+ let max=age===0?10:age===1?50:age===2?150:10;
+ if(operation==="add"){
+  a=random(1,max);b=random(1,max);
+  correctAnswer=a+b;
+ }else if(operation==="sub"){
+  a=random(1,max);b=random(0,a);
+  correctAnswer=a-b;
+ }else if(operation==="mul"){
+  a=random(1,age===0?5:age===1?10:15);
+  b=random(1,age===0?5:age===1?10:15);
+  correctAnswer=a*b;
+ }else if(operation==="div"){
+  b=random(1,age===0?5:age===1?10:12);
+  correctAnswer=random(1,age===0?5:age===1?10:12);
+  a=b*correctAnswer;
+  }else{
+  correctAnswer=random(1,max);
+
+  const emojis=["🍎","⭐","🐥","🍓","🚗","🌸","⚽","🍊"];
+  const emoji=emojis[random(0,emojis.length-1)];
+
+  $("question").textContent=
+    lang==="ar"?"كم عدد العناصر؟":
+    lang==="en"?"How many objects?":
+    "Combien y a-t-il d'objets ?";
+$("verticalArea").innerHTML=`
+  <div style="
+    display:grid;
+    grid-template-columns:repeat(5, 1fr);
+    gap:8px;
+    width:100%;
+    max-width:300px;
+    margin:15px auto;
+    justify-items:center;
+    align-items:center;
+    font-size:30px;
+  ">
+    ${Array.from({length:correctAnswer},()=>`<span>${emoji}</span>`).join("")}
+  </div>
+`;
+  
+
+  $("instruction").textContent=
+    lang==="ar"?"اكتب العدد الصحيح:":
+    lang==="en"?"Write the correct number:":
+    "Écris le nombre correct :";
+
+  $("exerciseTitle").textContent=t("num");
+  return;
+}
+ const sign={add:"+",sub:"−",mul:"×",div:"÷"}[operation];
+ $("question").textContent=`${a} ${sign} ${b} = ?`;
+ if(operation==="add"||operation==="sub"){
+ renderVerticalCalc();
+}else{
+ $("answer").style.display="block";
+}
+
+ $("instruction").textContent=t("instruction");
+}
+function renderVerticalCalc(){
+
+ const top=String(a).split("").map(Number);
+ const bottom=String(b).split("").map(Number);
+ const result=String(correctAnswer).split("").map(Number);
+
+ const count=Math.max(top.length,bottom.length,result.length);
+
+ const A=Array(count-top.length).fill(0).concat(top);
+ const B=Array(count-bottom.length).fill(0).concat(bottom);
+
+ verticalInputs={
+  carry:Array(count).fill(""),
+  result:Array(count).fill("")
+ };
+
+ verticalExpected={
+  carry:Array(count).fill(""),
+  result:result.map(String),
+  borrow:Array(count).fill(""),
+  required:Array(count).fill(false)
+ };
+
+ if(operation==="add"){
+
+  let carry=0;
+
+  for(let i=count-1;i>=0;i--){
+
+   let sum=A[i]+B[i]+carry;
+
+   if(carry===1){
+    verticalExpected.carry[i]="1";
+    verticalExpected.required[i]=true;
+   }
+
+   carry=Math.floor(sum/10);
+  }
+
+ }else{
+
+  let borrow=0;
+
+  for(let i=count-1;i>=0;i--){
+
+   let digit=A[i]-borrow;
+
+   if(digit<B[i]){
+    digit+=10;
+    borrow=1;
+
+    verticalExpected.carry[i]="1";
+    verticalExpected.required[i]=true;
+
+   }else{
+    borrow=0;
+   }
+  }
+ }
+
+ verticalSelected=null;
+
+ let columns="";
+
+ for(let i=0;i<count;i++){
+
+  let carryCell="";
+
+  if(verticalExpected.required[i]){
+
+   carryCell=`
+    <button class="v-cell carry"
+     onclick="selectVerticalCell('carry',${i})"
+     id="carryCell${i}">?</button>
+   `;
+
+  }else{
+
+   carryCell=`<div class="top-cell"></div>`;
+  }
+
+  columns+=`
+   <div class="vertical-column">
+
+    ${carryCell}
+
+    <div class="v-digit">${A[i]}</div>
+
+    <div class="v-digit">
+     ${i===0?(operation==="add"?"+":"−"):""}${B[i]}
+    </div>
+
+    <button class="v-cell v-result"
+     onclick="selectVerticalCell('result',${i})"
+     id="resultCell${i}">?</button>
+
+   </div>
+  `;
+ }
+
+ $("verticalArea").innerHTML=`
+  <div class="v-instruction">
+   ${operation==="add"
+    ?"Écris les retenues puis le résultat."
+    :"Écris les emprunts puis le résultat."}
+  </div>
+
+  <div class="vertical-work">
+
+   <div class="vertical-grid"
+    style="grid-template-columns:repeat(${count},39px)">
+
+    ${columns}
+
+   </div>
+
+  </div>
+
+  <p class="hint">Touche une case, puis utilise le clavier.</p>
+ `;
+
+ $("answer").style.display="none";
+}
+function selectVerticalCell(type,index){
+
+ if(answered)return;
+
+ verticalSelected={type,index};
+
+ document.querySelectorAll(".v-cell").forEach(cell=>{
+  cell.classList.remove("selected");
+ });
+
+ const id=(type==="carry"?"carryCell":"resultCell")+index;
+
+ $(id).classList.add("selected");
+}
+
+function updateVerticalCell(){
+
+ if(!verticalSelected)return;
+
+ const type=verticalSelected.type;
+ const index=verticalSelected.index;
+
+ const id=(type==="carry"?"carryCell":"resultCell")+index;
+
+ $(id).textContent=verticalInputs[type][index]||"?";
+}
+function typeKey(k){
+
+ if(answered)return;
+
+ if(verticalInputs){
+
+  if(!verticalSelected){
+   $("feedback").textContent=
+    "Choisis d'abord une petite case.";
+   return;
+  }
+
+  const type=verticalSelected.type;
+  const index=verticalSelected.index;
+
+  if(k==="clear"){
+   verticalInputs[type][index]=
+    verticalInputs[type][index].slice(0,-1);
+  }else{
+   let max=type==="carry"&&operation==="sub"?2:1;
+
+   if(verticalInputs[type][index].length<max){
+    verticalInputs[type][index]+=k;
+   }
+  }
+
+  updateVerticalCell();
+  return;
+ }
+
+ const input=$("answer");
+
+ if(k==="clear"){
+  input.value=input.value.slice(0,-1);
+ }else if(input.value.length<7){
+  input.value+=k;
+ }
+
+}
+function checkAnswer(){
+
+ if(answered)return;
+
+ let value="";
+ let correct=true;
+
+ if(verticalInputs){
+
+  for(let i=0;i<verticalInputs.result.length;i++){
+
+   // Vérifier le résultat de chaque colonne
+   if(verticalInputs.result[i]===""){
+    $("feedback").textContent="Remplis les cases du résultat !";
+    return;
+   }
+
+   // Vérifier uniquement les retenues ou emprunts nécessaires
+   if(verticalExpected.required[i] &&
+      verticalInputs.carry[i]===""){
+    $("feedback").textContent="Remplis les cases de retenue ou d'emprunt nécessaires !";
+    return;
+   }
+
+   // Comparer le résultat
+   if(verticalInputs.result[i]!==verticalExpected.result[i]){
+    correct=false;
+   }
+
+   // Comparer uniquement les cases obligatoires
+   if(verticalExpected.required[i] &&
+      verticalInputs.carry[i]!==verticalExpected.carry[i]){
+    correct=false;
+   }
+  }
+
+  value=String(correctAnswer);
+
+ }else{
+
+  value=$("answer").value.trim();
+
+  if(value===""){
+   $("feedback").textContent=
+    lang==="ar"?"اكتب إجابتك أولاً":
+    lang==="en"?"Enter your answer first":
+    "Écris d'abord ta réponse.";
+   return;
+  }
+
+  correct=Number(value)===correctAnswer;
+ }
+
+ if(correct){
+
+  answered=true;
+
+  data.xp+=10;
+  data.correct++;
+  data.stars++;
+
+  data.history.unshift({
+   q:$("question").textContent+" "+value,
+   ok:true,
+   date:new Date().toLocaleDateString()
+  });
+
+  data.history=data.history.slice(0,20);
+
+  save();
+
+  $("feedback").textContent=t("correct");
+  $("feedback").style.color="#20b889";
+  $("stars").textContent="⭐ ⭐ ⭐";
+  $("exerciseXP").textContent=data.xp;
+
+  speak(t("correct"));
+
+ }else{
+
+  $("feedback").textContent=t("wrong");
+  $("feedback").style.color="#ed5480";
+  $("stars").textContent="⭐";
+  speak(t("wrong"));
+
+ }
+}
+function speak(text){
+ if("speechSynthesis" in window){
+  speechSynthesis.cancel();
+  let msg=new SpeechSynthesisUtterance(text);
+  msg.lang=lang==="ar"?"ar-SA":lang==="en"?"en-US":"fr-FR";
+  speechSynthesis.speak(msg);
+ }
+}
+function startGame(type){
+ gameType=type;
+ $("gameArea").style.display="block";
+ $("gameEmoji").textContent=type==="fox"?"🦊":type==="star"?"🌟":"🚀";
+ newGameQuestion();
+}
+function newGameQuestion(){
+ gameDone=false;
+ let max=age===0?10:age===1?30:100;
+ let ops=["add","sub","mul"];
+ let op=ops[random(0,2)];
+ a=random(1,max);
+ b=random(1,op==="mul"?10:max);
+ if(op==="sub"&&b>a)[a,b]=[b,a];
+ if(op==="add")gameAnswer=a+b;
+ if(op==="sub")gameAnswer=a-b;
+ if(op==="mul"){a=random(1,age===0?5:10);b=random(1,10);gameAnswer=a*b}
+ let sign={add:"+",sub:"−",mul:"×"}[op];
+ let q=`${a} ${sign} ${b} = ?`;
+ $("gameQuestion").textContent=q;
+ $("gameQuestion").dataset.text=q;
+ let options=new Set([gameAnswer]);
+ while(options.size<4){
+  let wrong=gameAnswer+random(-10,10);
+  if(wrong>=0&&wrong!==gameAnswer)options.add(wrong);
+ }
+ let arr=[...options].sort(()=>Math.random()-.5);
+ $("choices").innerHTML="";
+ arr.forEach(n=>{
+  let btn=document.createElement("button");
+  btn.className="choice";btn.textContent=n;
+  btn.onclick=()=>gameCheck(n,btn);
+  $("choices").appendChild(btn);
+ });
+ $("gameFeedback").textContent="";
+}
+function gameCheck(n,btn){
+ if(gameDone)return;
+ gameDone=true;
+ if(n===gameAnswer){
+  data.xp+=5;data.correct++;data.stars++;
+  data.history.unshift({q:$("gameQuestion").textContent,ok:true,date:new Date().toLocaleDateString()});
+  data.history=data.history.slice(0,20);
+  $("gameFeedback").textContent=t("correct");
+  $("gameFeedback").style.color="#20b889";
+  save();speak(t("correct"));
+ }else{
+  $("gameFeedback").textContent=t("wrong");
+  $("gameFeedback").style.color="#ed5480";
+  speak(t("wrong"));
+ }
+ document.querySelectorAll(".choice").forEach(x=>x.disabled=true);
+}
+function updateProfile(){
+ $("xpTop").textContent=data.xp;
+ $("progress").style.width=(data.xp%100)+"%";
+ $("levelLabel").textContent=t("level")+" "+(Math.floor(data.xp/100)+1);
+ $("totalXP").textContent=data.xp;
+ $("totalCorrect").textContent=data.correct;
+ $("totalStars").textContent=data.stars;
+ $("correctLabel").textContent=t("correctLabel");
+ $("starLabel").textContent=t("starLabel");
+ $("historyTitle").textContent=t("history");
+ if(data.history.length===0){
+  $("history").innerHTML='<div class="empty">'+t("empty")+'</div>';
+ }else{
+  $("history").innerHTML=data.history.map(h=>
+   `<div class="history-item"><span>${h.q}</span><b style="color:#20b889">✓ ${h.date}</b></div>`
+  ).join("");
+ }
+}
+function resetProgress(){
+ if(confirm(lang==="ar"?"هل تريد إعادة ضبط التقدم؟":lang==="en"?"Reset all progress?":"Réinitialiser toute la progression ?")){
+  data={xp:0,correct:0,stars:0,history:[]};
+  save();
+ }
+}
+applyLanguage();
+updateProfile();
+</script>
+</body>
+</html>
