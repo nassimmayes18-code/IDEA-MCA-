@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "idea-mca-v3";
+const CACHE_NAME = "idea-mca-v4";
 
 const FILES = [
   "./",
