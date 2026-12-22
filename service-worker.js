@@ -6,7 +6,8 @@ const FILES = [
   "./index.html",
   "./manifest.json",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "https://raw.githubusercontent.com/nassimmayes18-code/IDEA-MCA-/refs/heads/main/poster-mca.png"
 ];
 
 self.addEventListener("install", event => {
