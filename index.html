@@ -295,6 +295,22 @@ nav{
  visibility:hidden;
  pointer-events:none;
 }
+ 
+.poster-container {
+  width: 100%;
+  padding: 15px 0 30px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.poster-image {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+}
 </style>
 </head>
 
@@ -347,15 +363,13 @@ nav{
   <div><b id="dailyTitle">Défi du jour</b><div class="hint" id="dailyDesc">Relève un nouveau défi !</div></div>
     <button onclick="openExercise('add')" id="playBtn">Jouer</button>
  </div>
-
- <div style="width:100%; padding:15px 0 20px; text-align:center;">
+<div class="poster-container">
   <img
-   src="https://raw.githubusercontent.com/nassimmayes18-code/IDEA-MCA-/refs/heads/main/poster-mca.png"
-   alt="Affiche IDEA-MCA"
-   style="width:100%; height:auto; display:block; margin:auto; object-fit:contain;">
- </div>
+    src="https://raw.githubusercontent.com/nassimmayes18-code/IDEA-MCA-/refs/heads/main/poster-mca.png"
+    alt="Affiche IDEA-MCA"
+    class="poster-image">
+</div>
 </section>
-
 <section class="screen" id="exercise">
  <button class="back" onclick="showScreen('home')" id="backHome">← Accueil</button>
  <div class="exercise-card">
