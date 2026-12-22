@@ -1035,6 +1035,24 @@ if ("serviceWorker" in navigator) {
       .catch(error => console.log("Erreur PWA :", error));
   });
 }
+async function shareIDEAMCA() {
+  const shareData = {
+    title: "IDEA-MCA",
+    text: "Découvrez IDEA-MCA : une application pour apprendre les mathématiques en jouant !",
+    url: "https://nassimmayes18-code.github.io/IDEA-MCA-/"
+  };
+
+  if (navigator.share) {
+    try {
+      await navigator.share(shareData);
+    } catch (error) {
+      console.log("Partage annulé");
+    }
+  } else {
+    await navigator.clipboard.writeText(shareData.url);
+    alert("Lien IDEA-MCA copié !");
+  }
+}
 </script>
 </body>
 </html>
