@@ -1,27 +1,23 @@
 
-const CACHE_NAME = "idea-mca-v4";
+const CACHE_NAME = "idea-mca-v5";
 
 const FILES = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icon.png",
   "./icon-192.png",
   "./icon-512.png"
 ];
 
-// Installation
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(FILES);
-    })
+    caches.open(CACHE_NAME).then(cache =>
+      cache.addAll(FILES)
+    )
   );
-
   self.skipWaiting();
 });
 
-// Activation et nettoyage des anciens caches
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
@@ -34,29 +30,15 @@ self.addEventListener("activate", event => {
   );
 });
 
-// Gestion des requêtes
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
-
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
-
-      return fetch(event.request).then(response => {
-        if (response && response.ok) {
-          const copy = response.clone();
-
-          caches.open(CACHE_NAME).then(cache => {
-            cache.put(event.request, copy);
-          });
-        }
-
-        return response;
-      });
-    })
+    caches.match(event.request).then(cached =>
+      cached || fetch(event.request)
+    )
   );
 });
