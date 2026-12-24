@@ -400,7 +400,6 @@ nav{
 </div>
 </section>
 <section class="screen" id="exercise">
-<section class="screen" id="exercise">
  <button class="back" onclick="showScreen('home')" id="backHome">← Accueil</button>
  <div class="exercise-card">
   <div class="exercise-head">
@@ -621,10 +620,16 @@ function openExercise(op){
  newQuestion();
 }
 function newQuestion(){
- answered=false;
- $("answer").value="";
- $("feedback").textContent="";
- $("verticalArea").innerHTML="";
+answered=false;
+
+verticalInputs=null;
+verticalExpected=null;
+verticalSelected=null;
+
+$("answer").style.display="block";
+$("answer").value="";
+$("feedback").textContent="";
+$("verticalArea").innerHTML="";
  $("exerciseTitle").textContent=t(operation);
  $("exerciseXP").textContent=data.xp;
  let max=age===0?10:age===1?50:age===2?150:10;
