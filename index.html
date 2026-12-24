@@ -725,10 +725,12 @@ function renderVerticalCalc(){
 
  verticalExpected={
   carry:Array(count).fill(""),
-  result:result.map(String),
+  result:Array(count-result.length)
+    .fill("0")
+    .concat(result.map(String)),
   borrow:Array(count).fill(""),
   required:Array(count).fill(false)
- };
+};
 
  if(operation==="add"){
 
