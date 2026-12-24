@@ -615,9 +615,24 @@ function setAge(n,button){
 }
 function random(min,max){return Math.floor(Math.random()*(max-min+1))+min}
 function openExercise(op){
- operation=op;
- showScreen("exercise");
- newQuestion();
+  try {
+    operation = op;
+
+    showScreen("exercise");
+
+    newQuestion();
+
+    console.log("IDEA-MCA : exercice ouvert :", op);
+
+  } catch(error) {
+
+    console.error("Erreur IDEA-MCA :", error);
+
+    alert(
+      "Erreur dans l'exercice :\n" +
+      error.message
+    );
+  }
 }
 function newQuestion(){
 answered=false;
